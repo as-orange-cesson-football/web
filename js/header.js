@@ -1,6 +1,6 @@
 (function () {
   // Racine du site, identique à celle de menu.js
-  const BASE = '/';
+  const BASE = '/web/';
 
   const HEADER_HTML = `
     <header class="site-header">
