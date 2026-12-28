@@ -1,6 +1,6 @@
 (function () {
   // Racine du site, identique à celle de menu.js
-  const BASE = 'file:///C:/Users/FRTN5852/OneDrive - orange.com/AS Orange/V4/';
+  const BASE = '/';
 
   const HEADER_HTML = `
     <header class="site-header">
