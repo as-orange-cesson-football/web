@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Résumé du Challenge Laurent Cardebat - Philippe Le Gall saison 2005-2006</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+
+  <div id="site-header"></div>
+
+  <main class="container">
+    <h2>Résumé du Challenge Laurent Cardebat - Philippe Le Gall saison 2005-2006</h2>
+    <h3>Le mot du président:</h3>
+
+  </br><p class="texte-justifie">
+La section Football de l'AS Transpac & Equant revient sur le 4ème challenge Laurent Cardebat (tournoi de football inter-services) organisé le jeudi 8 septembre 2005.
+Une fois encore, la mobilisation aura été très importante puisque 27 équipes et plus de 230 joueurs disputaient les rencontres ! Bravo à tous !
+</br></br>
+
+Le tournoi s'est déroulé dans une ambiance exceptionnelle. Le respect des autres et la convivialité étaient au rendez vous. Le trophée des vainqueurs a été remis par Jean-Luc Le Mosquet, ami de Laurent, au CSC Supervision de Rennes qui a brillament remporté ce quatrième challenge et celui des finalistes par Roland Leguy, collègue de bureau de Laurent.
+A noter, que cette année, un nouveau trophée a été remis aux finalistes et aux vainqueurs : deux maillots encadrés. Le premier est le maillot de Laurent au sein de l'équipe de Football de l'AS Transpac & Equant et l'autre pour le vainqueur, un magnifique maillot du stade Toulousain de Rugby, club que supportait Laurent, et dédicacé par l'ensemble de l'effectif professionnel de ce club. Nous tenions à remercier le stade Toulousain d'avoir fait cette action en hommage à Laurent. Magnifique.
+Nous tenions également à excuser les parents de Laurent et sa soeur Valérie qui nous ont adressés un message de sympathie pour vous remercier tous de votre participation à cet évènement en souvenir de Laurent. A notre tour, nous les remercions.
+Merci à tous les bénévoles (arbitres, organisateurs, table de marque, ...) qui contribuent à la réussite de ce challenge.
+
+  </br><p>Merci encore et à l'année prochaine !</p></br>
+ 
+
+<section class="viewer" aria-label="Visionneuse de photos">
+  <div class="viewer-stage">
+    <button class="viewer-btn" id="viewer-prev" aria-label="Photo précédente">‹</button>
+    <img id="viewer-img" src="" alt="">
+    <button class="viewer-btn" id="viewer-next" aria-label="Photo suivante">›</button>
+  </div>
+  <p class="viewer-count" id="viewer-count"></p>
+  <div class="viewer-thumbs" id="viewer-thumbs"></div>
+</section>
+
+<script>
+(async () => {
+  const img = document.getElementById('viewer-img');
+  const count = document.getElementById('viewer-count');
+  const thumbs = document.getElementById('viewer-thumbs');
+  const prevBtn = document.getElementById('viewer-prev');
+  const nextBtn = document.getElementById('viewer-next');
+
+  // Liste de secours, utilisée si le dossier ne peut pas être lu
+  const PHOTOS_FALLBACK = ['1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg', '6.jpg', '7.jpg', '8.jpg', '9.jpg', '91.jpg', '92.jpg', '93.jpg', '94.jpg', '95.jpg', '96.jpg'];
+
+  // Lit les fichiers .jpg/.jpeg du dossier courant
+  async function listPhotos() {
+    try {
+      const res = await fetch('./');
+      if (!res.ok) throw new Error('listing indisponible');
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const files = [...doc.querySelectorAll('a')]
+        .map(a => a.getAttribute('href'))
+        .filter(h => h && /\.jpe?g$/i.test(h))
+        .map(h => decodeURIComponent(h.split('/').pop()));
+      if (files.length === 0) throw new Error('aucune photo');
+      return files.sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
+    } catch (e) {
+      return PHOTOS_FALLBACK;
+    }
+  }
+
+  const photos = await listPhotos();
+  let index = 0;
+
+  if (photos.length === 0) {
+    count.textContent = 'Aucune photo dans ce dossier.';
+    prevBtn.hidden = nextBtn.hidden = true;
+    return;
+  }
+
+  // Miniatures
+  photos.forEach((name, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'viewer-thumb';
+    btn.setAttribute('aria-label', `Afficher la photo ${i + 1}`);
+    btn.innerHTML = `<img src="${encodeURI(name)}" alt="" loading="lazy">`;
+    btn.addEventListener('click', () => show(i));
+    thumbs.appendChild(btn);
+  });
+
+function show(i, scroll = true) {
+  index = (i + photos.length) % photos.length;
+  img.src = encodeURI(photos[index]);
+  img.alt = `Photo ${index + 1} sur ${photos.length}`;
+  count.textContent = `${index + 1} / ${photos.length}`;
+  [...thumbs.children].forEach((t, j) => t.classList.toggle('active', j === index));
+
+  // Défilement uniquement de la bande de miniatures, et seulement si demandé
+  if (scroll) {
+    const active = thumbs.children[index];
+    if (active) {
+      thumbs.scrollTo({
+        left: active.offsetLeft - thumbs.clientWidth / 2 + active.offsetWidth / 2,
+        behavior: 'smooth'
+      });
+    }
+  }
+}
+
+
+  prevBtn.addEventListener('click', () => show(index - 1));
+  nextBtn.addEventListener('click', () => show(index + 1));
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault(); // empêche la page de défiler avec les flèches
+    show(e.key === 'ArrowLeft' ? index - 1 : index + 1);
+  }
+});
+
+// Premier affichage sans aucun défilement
+show(0, false);
+
+
+  show(0);
+})();
+</script>
+
+
+</main>
+
+  <script src="../../js/header.js"></script>
+  <script src="../../js/menu.js"></script>
+  <script src="../../js/script.js"></script>
+
+</body>
+</html>
