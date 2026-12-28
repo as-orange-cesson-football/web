@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Résumé du Challenge Laurent Cardebat - Philippe Le Gall saison 2008-2009</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+
+  <div id="site-header"></div>
+
+  <main class="container">
+    <h2>Résumé du Challenge Laurent Cardebat - Philippe Le Gall saison 2008-2009</h2>
+    <h3>Le mot du président:</h3>
+
+  </br><p class="texte-justifie">
+Pour cette 10ème édition du challenge Laurent Cardebat, encore un grand succès !
+26 équipes étaient inscrites, soit plus 200 joueurs (on ne compte pas les nombreux spectateurs et supporters) ! Et comme d'habitude, le beau temps était de la partie.
+L'ambiance était également au rendez-vous, ce challenge étant une excellente occasion de se retrouver entre collègues autour d'une animation sportive.
+</br> </br>
+Cette année, pour innover (et oui à Orange Business Services on innove), une nouvelle formule a été mise en place, avec ce que l'on appelle dans les milieux autorisés, la formule échiquier. A côté de ceci, toujours une organisation sans faille avec les bénévoles de la section Football de l'AS Orange aidés par de bonnes volontés, notamment pour l'arbitrage.
+Comme tous les ans, le support de l'OC Cesson contribue à la réussite du tournoi, avec la cuisson d'excellentes Galettes/Saucisses !
+</br> </br>
+Le tournoi débute donc avec cette formule échiquier qui consiste à repartir les équipes dans 2 poules, et suite à un tirage au sort initial (devant huissier comme tous les ans), une 1ère série de matchs a lieu. Un classement dans chaque poule est alors établi à l'issue de cette série de matchs, et là, l'équipe en tête rencontre le 2ème, le 3ème rencontre le 4ème......
+4 séries de matchs auront lieu et permettront de déterminer un classement pour chaque poule et de sortir 4 équipes pour les demi-finales (les 2ères de chaque poule).
+</br> </br>
+A noter, la très belle prestation d'une équipe féminine (enfin quasiment, quelques spécimens étranges avec perruques à paillettes s'étant immiscés au sein de cette équipe), cette équipe sera récompensée par des Goodies offerts par la com du site. Suite aux demi-finales, la finale verra s'affronter l'équipe des Bisonfutés à l'équipe 'Le Mercato d'Arsène', à qui reviendra la victoire finale. A noter que cette équipe du Mercato d'Arsène, renforcée par quelques jeunes pousses, est composée d'anciens collègues de Laurent, beau clin d'oeil pour le 10ème anniversaire de ce challenge.
+Les trophées sont remis par la soeur de Laurent et son mari, présents pour l'occasion. Des lots aux couleurs du groupe sous forme de goodies seront également offerts par la communication du site Orange Islands, merci à Nathalie Euvrard et à la direction du site de Cesson Sévigné. 
+
+</br> </br><p>Merci encore et à l'année prochaine !</p></br>
+ 
+
+<section class="viewer" aria-label="Visionneuse de photos">
+  <div class="viewer-stage">
+    <button class="viewer-btn" id="viewer-prev" aria-label="Photo précédente">‹</button>
+    <img id="viewer-img" src="" alt="">
+    <button class="viewer-btn" id="viewer-next" aria-label="Photo suivante">›</button>
+  </div>
+  <p class="viewer-count" id="viewer-count"></p>
+  <div class="viewer-thumbs" id="viewer-thumbs"></div>
+</section>
+
+<script>
+(async () => {
+  const img = document.getElementById('viewer-img');
+  const count = document.getElementById('viewer-count');
+  const thumbs = document.getElementById('viewer-thumbs');
+  const prevBtn = document.getElementById('viewer-prev');
+  const nextBtn = document.getElementById('viewer-next');
+
+  // Liste de secours, utilisée si le dossier ne peut pas être lu
+  const PHOTOS_FALLBACK = ['1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg', '6.jpg', '7.jpg'];
+
+  // Lit les fichiers .jpg/.jpeg du dossier courant
+  async function listPhotos() {
+    try {
+      const res = await fetch('./');
+      if (!res.ok) throw new Error('listing indisponible');
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const files = [...doc.querySelectorAll('a')]
+        .map(a => a.getAttribute('href'))
+        .filter(h => h && /\.jpe?g$/i.test(h))
+        .map(h => decodeURIComponent(h.split('/').pop()));
+      if (files.length === 0) throw new Error('aucune photo');
+      return files.sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
+    } catch (e) {
+      return PHOTOS_FALLBACK;
+    }
+  }
+
+  const photos = await listPhotos();
+  let index = 0;
+
+  if (photos.length === 0) {
+    count.textContent = 'Aucune photo dans ce dossier.';
+    prevBtn.hidden = nextBtn.hidden = true;
+    return;
+  }
+
+  // Miniatures
+  photos.forEach((name, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'viewer-thumb';
+    btn.setAttribute('aria-label', `Afficher la photo ${i + 1}`);
+    btn.innerHTML = `<img src="${encodeURI(name)}" alt="" loading="lazy">`;
+    btn.addEventListener('click', () => show(i));
+    thumbs.appendChild(btn);
+  });
+
+  function show(i) {
+    index = (i + photos.length) % photos.length;
+    img.src = encodeURI(photos[index]);
+    img.alt = `Photo ${index + 1} sur ${photos.length}`;
+    count.textContent = `${index + 1} / ${photos.length}`;
+    [...thumbs.children].forEach((t, j) => t.classList.toggle('active', j === index));
+    // Fait défiler uniquement la bande de miniatures, pas la page entière
+const active = thumbs.children[index];
+if (active) {
+  thumbs.scrollTo({
+    left: active.offsetLeft - thumbs.clientWidth / 2 + active.offsetWidth / 2,
+    behavior: 'smooth'
+  });
+}
+
+  }
+
+  prevBtn.addEventListener('click', () => show(index - 1));
+  nextBtn.addEventListener('click', () => show(index + 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') show(index - 1);
+    if (e.key === 'ArrowRight') show(index + 1);
+  });
+
+  show(0);
+})();
+</script>
+
+
+</main>
+
+  <script src="../../js/header.js"></script>
+  <script src="../../js/menu.js"></script>
+  <script src="../../js/script.js"></script>
+
+</body>
+</html>

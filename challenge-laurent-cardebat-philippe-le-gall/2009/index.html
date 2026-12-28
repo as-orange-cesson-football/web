@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Résumé du Challenge Laurent Cardebat - Philippe Le Gall saison 2008-2009</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+
+  <div id="site-header"></div>
+
+  <main class="container">
+    <h2>Résumé du Challenge Laurent Cardebat - Philippe Le Gall saison 2008-2009</h2>
+    <h3>Le mot du président:</h3>
+
+  </br><p class="texte-justifie">
+Les années se suivent et ce challenge Laurent Cardebat remporte toujours le succès ! Pas moins de 33 équipes avaient répondu présents ! Un record ! Ce challenge est attendu par beaucoup de monde, dès le début de l'été, des personnes sur le site demandent la date, et cela se confirme par le succès et ce record de 33 équipes et plus de 260 joueurs et plus de 300 personnes sur le site. Cette manifestation réunit les salariés du site d'Orange sur Cesson dans une excellente ambiance conviviale.
+</br> </br>
+Une nouvelle fois, c'est sous le soleil que va se dérouler ce challenge.
+</br> </br>
+Grâce à une organisation éprouvée, avec des arbitres et des responsables de tableaux de marques, les hauts parleurs annoncent les équipes qui s'affrontent dans 8 poules. Comme tous les ans, les équipes sont composées de 6 joueurs plus les remplaçants, les matchs durent 8 minutes. En cas d'égalité, des séances de penalties toujours très spectaculaires et appréciées du public, sont parfois nécessaires pour départager les équipes, même si les quelques équipes qui ont la chance d'accueillir une « féminine », en plus d'être plébiscitées par les supporters, sont logiquement favorisées en cas de match nul. Ce fut une des grandes réussites de cette édition puisque 3 équipes sur les 4 demi finalistes disposaient dans leur effectifs de joueuses. La finale sera remportée par une équipe ayant dans ses rangs une joueuse, Nathalie Panaget.
+</br> </br>
+Après les poules, les 16 meilleures équipes s'affrontent ensuite des huitièmes de finale jusqu'à la finale. La finale opposera DAR2 aux "Lob moasi", deux équipes renforcées par des féminines apportant de la douceur à ce tournoi. La finale sera remportée par DAR2 pour la deuxième fois. Un maillot signé par les joueurs professionnels du Stade Toulousain en mémoire à Laurent Cardebat sera remis à Nathalie Panaget. Ces trophées sont remis par Roland Leguy qui honore de sa présence chaque année.
+</br> </br>
+Mais le sport aiguise aussi l'appétit et c'est donc au stand monté par l'OC Cesson , qui assure toute la logistique de ce challenge, que l'on retrouve les fameuses « galettes saucisses » bretonnes, alors que les joueurs et spectateurs viennent échanger leurs impressions au bar et s'offrir quelques breuvages énergisants entre les rencontres.
+</br> </br>
+Des lots aux couleurs du groupe sous forme de goodies, offert par la communication d'Orange Business Services grâce à l'impulsion de Nathalie Euvrard et de la direction du site de Cesson Sévigné, seront offerts aux joueuses et aux équipes qualifiées en phase finale.
+ </br> </br><p>Merci encore et à l'année prochaine !</p></br>
+ 
+
+<section class="viewer" aria-label="Visionneuse de photos">
+  <div class="viewer-stage">
+    <button class="viewer-btn" id="viewer-prev" aria-label="Photo précédente">‹</button>
+    <img id="viewer-img" src="" alt="">
+    <button class="viewer-btn" id="viewer-next" aria-label="Photo suivante">›</button>
+  </div>
+  <p class="viewer-count" id="viewer-count"></p>
+  <div class="viewer-thumbs" id="viewer-thumbs"></div>
+</section>
+
+<script>
+(async () => {
+  const img = document.getElementById('viewer-img');
+  const count = document.getElementById('viewer-count');
+  const thumbs = document.getElementById('viewer-thumbs');
+  const prevBtn = document.getElementById('viewer-prev');
+  const nextBtn = document.getElementById('viewer-next');
+
+  // Liste de secours, utilisée si le dossier ne peut pas être lu
+  const PHOTOS_FALLBACK = ['1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg', '6.jpg', '7.jpg'];
+
+  // Lit les fichiers .jpg/.jpeg du dossier courant
+  async function listPhotos() {
+    try {
+      const res = await fetch('./');
+      if (!res.ok) throw new Error('listing indisponible');
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const files = [...doc.querySelectorAll('a')]
+        .map(a => a.getAttribute('href'))
+        .filter(h => h && /\.jpe?g$/i.test(h))
+        .map(h => decodeURIComponent(h.split('/').pop()));
+      if (files.length === 0) throw new Error('aucune photo');
+      return files.sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
+    } catch (e) {
+      return PHOTOS_FALLBACK;
+    }
+  }
+
+  const photos = await listPhotos();
+  let index = 0;
+
+  if (photos.length === 0) {
+    count.textContent = 'Aucune photo dans ce dossier.';
+    prevBtn.hidden = nextBtn.hidden = true;
+    return;
+  }
+
+  // Miniatures
+  photos.forEach((name, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'viewer-thumb';
+    btn.setAttribute('aria-label', `Afficher la photo ${i + 1}`);
+    btn.innerHTML = `<img src="${encodeURI(name)}" alt="" loading="lazy">`;
+    btn.addEventListener('click', () => show(i));
+    thumbs.appendChild(btn);
+  });
+
+  function show(i) {
+    index = (i + photos.length) % photos.length;
+    img.src = encodeURI(photos[index]);
+    img.alt = `Photo ${index + 1} sur ${photos.length}`;
+    count.textContent = `${index + 1} / ${photos.length}`;
+    [...thumbs.children].forEach((t, j) => t.classList.toggle('active', j === index));
+    // Fait défiler uniquement la bande de miniatures, pas la page entière
+const active = thumbs.children[index];
+if (active) {
+  thumbs.scrollTo({
+    left: active.offsetLeft - thumbs.clientWidth / 2 + active.offsetWidth / 2,
+    behavior: 'smooth'
+  });
+}
+
+  }
+
+  prevBtn.addEventListener('click', () => show(index - 1));
+  nextBtn.addEventListener('click', () => show(index + 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') show(index - 1);
+    if (e.key === 'ArrowRight') show(index + 1);
+  });
+
+  show(0);
+})();
+</script>
+
+
+</main>
+
+  <script src="../../js/header.js"></script>
+  <script src="../../js/menu.js"></script>
+  <script src="../../js/script.js"></script>
+
+</body>
+</html>

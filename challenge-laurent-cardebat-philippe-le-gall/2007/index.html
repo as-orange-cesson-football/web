@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Résumé du Challenge Laurent Cardebat - Philippe Le Gall saison 2007-2008</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+
+  <div id="site-header"></div>
+
+  <main class="container">
+    <h2>Résumé du Challenge Laurent Cardebat - Philippe Le Gall saison 2007-2008</h2>
+    <h3>Le mot du président:</h3>
+
+  </br><p class="texte-justifie">
+Cette 6eme édition du challenge Laurent Cardebat atteint un nouveau record puisque 32 équipes ont répondu présent à cette manifestation annuelle, dont le but réel est de mettre l'accent, en plus de la sportivité, sur la convivialité et l'esprit festif.
+</br></br>
+Cette soirée est placée sous le signe du " fair play " et de " l'esprit d'équipe ", de simples tennis et une bonne humeur suffisent pour pouvoir s'amuser. Les gestes agressifs sont d'ailleurs bannis (pas de tacles ni de placages en cette période de coupe du monde Rugby) . Comme à l'accoutumée, le tournoi a débuté en fin d'après midi, chaque équipe composée d'un minimum de 6 joueurs faisant un minimum de 3 matchs de 8 min chacun. Les femmes ne sont pas oubliées puisque les joueuses présentes sont intégrées dans des équipes "mixtes", respectées par les adversaires et encouragées comme il se doit par les spectateurs (à noter, que la présence d'une femme, assure la victoire en cas d'égalité lors de la phase finale).
+</br></br>
+Après les " matchs de poules ", 16 équipes restaient qualifiées pour continuer les matchs supplémentaires à élimination directe, tandis que les joueurs ayant finis le tournoi pouvaient à leur tour encourager les équipes toujours en course ou refaire le match comme dans une émission de radio bien connue des amateurs de football.
+</br></br>
+Durant toute la manifestation, la buvette et le stand " galette saucisse " (merci à nos mécénats de l'OC Cesson pour ce stand géré remarquablement) étaient présents pour rassasier les joueurs ainsi que le public nombreux, car plus de 350 personnes étaient présentes pour ce challenge, dont environ 260 joueurs et joueuses.
+</br></br>
+A noter que le succès de ce tournoi doit beaucoup à une organisation sans faille, puisque les matchs se déroulaient de manière simultanée sur 4 terrains, chacun d'eux étant géré par des arbitres volontaires sous l'œil de "responsables terrains " vigilants au bon déroulement des matchs. Pendant ce temps, l'équipe technique s'occupait du tableau d'affichage et de la gestion des matchs.
+</br></br>
+La finale entre l'équipe de "DAR" ayant pour capitaine Pascal Hingant, et l'équipe "Ouzbekistan" (équipe bien de chez nous malgré ce nom exotique) ayant pour capitaine Franck Loiseau s'est finalement déroulée vers 23 heures. Pour leur septième et dernier match de la soirée, malgré la fatigue, les finalistes ont continué à assurer le spectacle. L'équipe de "DAR" a finalement remporté cette finale par 3 buts à 1.
+</br></br>
+En troisième position nous retrouvons l'équipe des "bisons futé" En quatrième position nous retrouvons l'équipe des "oubliés de Raymond Domenech" (à juste titre semble t-il !)
+</br></br>
+Comme tous les ans, la famille de Laurent était présente cette année. Les parents de Laurent nous ont fait le plaisir de venir remettre le trophée des vainqueurs à savoir le maillot dédicacé de l'équipe de Rugby de Toulouse, ainsi que pour les finalistes le maillot que Laurent portait. Ils ont aussi offert aux joueurs et spectateurs des gâteaux délicieux, spécialités de la région de Lourdes encore appelés " gâteau à la broche". Ces gateaux furent très appréciés par les spectateurs présents à la fin du tournoi et par les équipes finalistes.
+</br></br>
+Encore Bravo à tous ceux, joueurs et supporters, qui par leur engagement ont contribué au succès de ce 6eme challenge Laurent Cardebat, nous vous donnons un nouveau rendez-vous l'année prochaine pour la prochaine édition..
+  </br><p>Merci encore et à l'année prochaine !</p></br>
+ 
+
+<section class="viewer" aria-label="Visionneuse de photos">
+  <div class="viewer-stage">
+    <button class="viewer-btn" id="viewer-prev" aria-label="Photo précédente">‹</button>
+    <img id="viewer-img" src="" alt="">
+    <button class="viewer-btn" id="viewer-next" aria-label="Photo suivante">›</button>
+  </div>
+  <p class="viewer-count" id="viewer-count"></p>
+  <div class="viewer-thumbs" id="viewer-thumbs"></div>
+</section>
+
+<script>
+(async () => {
+  const img = document.getElementById('viewer-img');
+  const count = document.getElementById('viewer-count');
+  const thumbs = document.getElementById('viewer-thumbs');
+  const prevBtn = document.getElementById('viewer-prev');
+  const nextBtn = document.getElementById('viewer-next');
+
+  // Liste de secours, utilisée si le dossier ne peut pas être lu
+  const PHOTOS_FALLBACK = ['1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg', '6.jpg', '7.jpg', '8.jpg', '9.jpg', '91.jpg', '92.jpg', '93.jpg', '94.jpg', '95.jpg', '96.jpg'];
+
+  // Lit les fichiers .jpg/.jpeg du dossier courant
+  async function listPhotos() {
+    try {
+      const res = await fetch('./');
+      if (!res.ok) throw new Error('listing indisponible');
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const files = [...doc.querySelectorAll('a')]
+        .map(a => a.getAttribute('href'))
+        .filter(h => h && /\.jpe?g$/i.test(h))
+        .map(h => decodeURIComponent(h.split('/').pop()));
+      if (files.length === 0) throw new Error('aucune photo');
+      return files.sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
+    } catch (e) {
+      return PHOTOS_FALLBACK;
+    }
+  }
+
+  const photos = await listPhotos();
+  let index = 0;
+
+  if (photos.length === 0) {
+    count.textContent = 'Aucune photo dans ce dossier.';
+    prevBtn.hidden = nextBtn.hidden = true;
+    return;
+  }
+
+  // Miniatures
+  photos.forEach((name, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'viewer-thumb';
+    btn.setAttribute('aria-label', `Afficher la photo ${i + 1}`);
+    btn.innerHTML = `<img src="${encodeURI(name)}" alt="" loading="lazy">`;
+    btn.addEventListener('click', () => show(i));
+    thumbs.appendChild(btn);
+  });
+
+function show(i, scroll = true) {
+  index = (i + photos.length) % photos.length;
+  img.src = encodeURI(photos[index]);
+  img.alt = `Photo ${index + 1} sur ${photos.length}`;
+  count.textContent = `${index + 1} / ${photos.length}`;
+  [...thumbs.children].forEach((t, j) => t.classList.toggle('active', j === index));
+
+  // Défilement uniquement de la bande de miniatures, et seulement si demandé
+  if (scroll) {
+    const active = thumbs.children[index];
+    if (active) {
+      thumbs.scrollTo({
+        left: active.offsetLeft - thumbs.clientWidth / 2 + active.offsetWidth / 2,
+        behavior: 'smooth'
+      });
+    }
+  }
+}
+
+
+  prevBtn.addEventListener('click', () => show(index - 1));
+  nextBtn.addEventListener('click', () => show(index + 1));
+
+  document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault(); // empêche la page de défiler avec les flèches
+    show(e.key === 'ArrowLeft' ? index - 1 : index + 1);
+  }
+});
+
+// Premier affichage sans aucun défilement
+show(0, false);
+
+
+  show(0);
+})();
+</script>
+
+
+</main>
+
+  <script src="../../js/header.js"></script>
+  <script src="../../js/menu.js"></script>
+  <script src="../../js/script.js"></script>
+
+</body>
+</html>

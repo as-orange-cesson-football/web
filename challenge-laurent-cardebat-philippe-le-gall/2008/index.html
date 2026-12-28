@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Résumé du Challenge Laurent Cardebat - Philippe Le Gall saison 2008-2009</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+
+  <div id="site-header"></div>
+
+  <main class="container">
+    <h2>Résumé du Challenge Laurent Cardebat - Philippe Le Gall saison 2008-2009</h2>
+    <h3>Le mot du président:</h3>
+
+  </br><p class="texte-justifie">
+Malgré un début de mois pluvieux, les organisateurs, l'AS Orange Cesson section Football de cette manifestation restaient confiants : « Il a toujours fait beau pendant le challenge » . Le soleil est effectivement venu confirmer leurs prévisions pour cette 7ème édition du challenge Laurent Cardebat. Les parents de Laurent avaient adressé leurs excuses pour leur absence (retenus par la visite du Pape à Lourdes) et avaient adressé à chaque participant leurs voeux de réussite.
+</br></br>
+Le succès de ce rassemblement ne se dément pas puisque cette année encore, 28 équipes de football, soit plus de 200 joueurs, se sont engagées pour s'affronter amicalement et profiter de cette occasion qui permet de réunir les différentes entités Orange du site de Cesson dans une ambiance joyeuse et conviviale.
+</br></br>
+Grâce à une organisation éprouvée, avec des arbitres et des responsables de tableaux de marques, les hauts parleurs annoncent les équipes qui s'affrontent dans 7 poules de 4. Comme tous les ans, les équipes sont composées de 6 joueurs plus les remplaçants, les matchs durent 8 minutes.
+En cas d'égalité, des séances de penalties toujours très spectaculaires et appréciées du public, sont parfois nécessaires pour départager les équipes, même si les quelques équipes qui ont la chance d'accueillir une « féminine », en plus d'être plébiscitées par les supporters, sont logiquement favorisées en cas de match nul.
+</br></br>
+Les noms des équipes à eux seuls illustrent la représentativité des activités d'Orange Business Services à Cesson, avec un brin d'humour comme les « I don't Caire » ou les « moisis » qui représentent la MOA SI. La mixité des genres est aussi assurée par les « acheveurs » un mélange d'acheteurs et de vendeurs réunis pour l'occasion, alors que les équipes ATOS et « Calydon » annoncent l'ouverture du tournoi aux sociétés Mécénat.
+</br></br>
+Mais le sport aiguise aussi l'appétit et c'est donc au stand monté par l'OC Cesson , qui assure toute la logistique de ce challenge, que l'on retrouve les fameuses « galettes saucisses » bretonnes, alors que les joueurs et spectateurs viennent échanger leurs impressions au bar et s'offrir quelques breuvages énergisants entre les rencontres.
+</br></br>
+Les participants qui sont malheureusement éliminés au niveau des « poules qualificatives » repartent tout de même avec un lot au couleur du groupe sous forme de goodies, offert par la communication d'Orange Business Services grâce à l'impulsion de Nathalie Euvrard et de la direction du site de Cesson Sévigné, représentée par Pascal Ballouard sur le site, et peuvent encourager les équipes toujours en lice.
+</br></br>
+En effet les 16 meilleures équipes s'affrontent ensuite des huitièmes de finale jusqu'à la finale qui voit s'opposer les 2 équipes les plus affutées de la soirée : bâtiment 368 contre ATOS. Ces derniers gagnent la finale par 2 buts à 0 et remportent donc le challenge, un maillot signé par les joueurs professionnels du Stade Toulousain en mémoire à Laurent Cardebat. Ces trophées sont remis par Roland Leguy qui honore de sa présence chaque année. A noter qu'un huitième de finale a opposé deux équipes composées de joueuses féminines et l'une de ces équipes a atteint les demi-finales, à savoir la MOA SI, sous le nom de "moisis". Bravo à elles et bravo à tous car cette édition a encore été un succès sur tous les plans.
+
+ </br> </br><p>Merci encore et à l'année prochaine !</p></br>
+ 
+
+<section class="viewer" aria-label="Visionneuse de photos">
+  <div class="viewer-stage">
+    <button class="viewer-btn" id="viewer-prev" aria-label="Photo précédente">‹</button>
+    <img id="viewer-img" src="" alt="">
+    <button class="viewer-btn" id="viewer-next" aria-label="Photo suivante">›</button>
+  </div>
+  <p class="viewer-count" id="viewer-count"></p>
+  <div class="viewer-thumbs" id="viewer-thumbs"></div>
+</section>
+
+<script>
+(async () => {
+  const img = document.getElementById('viewer-img');
+  const count = document.getElementById('viewer-count');
+  const thumbs = document.getElementById('viewer-thumbs');
+  const prevBtn = document.getElementById('viewer-prev');
+  const nextBtn = document.getElementById('viewer-next');
+
+  // Liste de secours, utilisée si le dossier ne peut pas être lu
+  const PHOTOS_FALLBACK = ['1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg', '6.jpg', '7.jpg', '8.jpg', '9.jpg', '91.jpg', '92.jpg', '93.jpg', '94.jpg', '95.jpg', '96.jpg'];
+
+  // Lit les fichiers .jpg/.jpeg du dossier courant
+  async function listPhotos() {
+    try {
+      const res = await fetch('./');
+      if (!res.ok) throw new Error('listing indisponible');
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const files = [...doc.querySelectorAll('a')]
+        .map(a => a.getAttribute('href'))
+        .filter(h => h && /\.jpe?g$/i.test(h))
+        .map(h => decodeURIComponent(h.split('/').pop()));
+      if (files.length === 0) throw new Error('aucune photo');
+      return files.sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
+    } catch (e) {
+      return PHOTOS_FALLBACK;
+    }
+  }
+
+  const photos = await listPhotos();
+  let index = 0;
+
+  if (photos.length === 0) {
+    count.textContent = 'Aucune photo dans ce dossier.';
+    prevBtn.hidden = nextBtn.hidden = true;
+    return;
+  }
+
+  // Miniatures
+  photos.forEach((name, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'viewer-thumb';
+    btn.setAttribute('aria-label', `Afficher la photo ${i + 1}`);
+    btn.innerHTML = `<img src="${encodeURI(name)}" alt="" loading="lazy">`;
+    btn.addEventListener('click', () => show(i));
+    thumbs.appendChild(btn);
+  });
+
+function show(i, scroll = true) {
+  index = (i + photos.length) % photos.length;
+  img.src = encodeURI(photos[index]);
+  img.alt = `Photo ${index + 1} sur ${photos.length}`;
+  count.textContent = `${index + 1} / ${photos.length}`;
+  [...thumbs.children].forEach((t, j) => t.classList.toggle('active', j === index));
+
+  // Défilement uniquement de la bande de miniatures, et seulement si demandé
+  if (scroll) {
+    const active = thumbs.children[index];
+    if (active) {
+      thumbs.scrollTo({
+        left: active.offsetLeft - thumbs.clientWidth / 2 + active.offsetWidth / 2,
+        behavior: 'smooth'
+      });
+    }
+  }
+}
+
+
+  prevBtn.addEventListener('click', () => show(index - 1));
+  nextBtn.addEventListener('click', () => show(index + 1));
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault(); // empêche la page de défiler avec les flèches
+    show(e.key === 'ArrowLeft' ? index - 1 : index + 1);
+  }
+});
+
+// Premier affichage sans aucun défilement
+show(0, false);
+
+
+  show(0);
+})();
+</script>
+
+
+</main>
+
+  <script src="../../js/header.js"></script>
+  <script src="../../js/menu.js"></script>
+  <script src="../../js/script.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Challenge Laurent Cardebat - Philippe Le Gall</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <div id="site-header"></div>
+
+  <main class="container">
+    <h2>Challenge Laurent Cardebat - Philippe Le Gall</h2>
+
+    <p >
+      L'AS Orange Football organise ce challenge pour rendre hommage à nos amis
+      Laurent Cardebat et Philippe Le Gall.
+    </p>
+
+    <h3>Palmarès du challenge :</h3>
+
+    <div class="table-wrap">
+      <table class="palmares">
+        <thead>
+          <tr>
+            <th>Année</th>
+            <th>Vainqueur</th>
+            <th>Capitaine</th>
+            <th>Nbre d'équipes</th>
+          </tr>
+        </thead>
+        <tbody id="palmares-body"></tbody>
+      </table>
+    </div>
+
+    <section class="editions">
+      <h3>Détail des éditions</h3>
+      <div id="editions"></div>
+    </section>
+  </main>
+
+  <script src="../js/header.js"></script>
+  <script src="../js/menu.js"></script>
+  <script src="../js/script.js"></script>
+
+  <script>
+    (function () {
+      // Dossier des médias : un sous-dossier par année, contenant index.html, photos et vidéos
+      const MEDIA_BASE = 'file:///C:/Users/FRTN5852/OneDrive - orange.com/AS Orange/V4/challenge-laurent-cardebat-philippe-le-gall/';
+
+      // [année, vainqueur, capitaine, finalistes, capitaine, nbre d'équipes, nbre de joueurs]
+      const EDITIONS = [
+        [2024, 'Cyber Bytes Defenders', 'Quentin Pelé','Bleddous','Inconnu', 14,140],
+        [2023, 'XXX', '','Inconnu','Inconnu',  20,152],
+        [2022, 'I3T', '','Fendar','P Hingant',  24,190],
+        [2019, 'Athletic Eclectique Orange Atlantique', 'P Gruel','Brigitte Marquons','Inconnu' , 20,186],
+        [2018, 'ISM Team', 'D Simon','GSRIP Team ','H Benmoussat', 30,280],
+        [2017, 'UIB Team', 'B Binet', 'CPE Etc ','M Cosnay', 26,240],
+        [2016, 'CPE Et Caetera', 'M Cosnay', 'ITE & Co ','D Simon', 26,242],
+        [2015, 'IT SM', 'D Simon','DAR','P Hingant',  24,196],
+        [2014, 'GogoDARseurs', 'P Hingant','Les Breizh Illiens','A Lepaigneuil',  24,214],
+        [2013, 'DAR', 'P. Lecuyer','COCK PIT','Y. Guérin',  24,180],
+        [2012, "Le mercato d'Arsène", 'M Cosnay','UCC','D Liguet',  24,180],
+        [2011, "Le mercato d'Arsène", 'M Cosnay','BISonfutés','A Lefeuvre', 26,219],
+        [2010, 'SGR', 'F Daumer','IT&S API','Didier Simon',  28,220],
+        [2009, 'DAR2', 'JC Livoireau','Lob moasi','Christophe De Valicourt',  33,260],
+        [2008, 'Atos Origin', 'B Guennoc','Bâtiment 368','D Simon', 28,200],
+        [2007, 'DO DAR', 'P Hingant','Ouzbekistan','F Loiseau',  32,260],
+        [2006, 'BISonfutés', 'S. Houeix', 'Les oubliés de R. Domenech','D Geslin', 29,232],
+        [2005, 'CSC Supervision', 'F Ansquer','PIT','Y Trébon', 27,216],
+        [2004, 'Sopra', 'L Poiron', 'Engineering','V Carnot', 29,232],
+        [2003, 'Sélection Bat3', 'M Noel','IT&S /ITO', 'D Simon', 28,224],
+        [2002, 'EQ-IS-ITO', 'D Simon', 'Sopra','L Poiron', 23,184]
+      ];
+
+      // Échappe le texte avant insertion dans le HTML
+      const esc = value => String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+      const tbody = document.getElementById('palmares-body');
+      const editionsContainer = document.getElementById('editions');
+
+      // Années dont la ligne ne doit pas être cliquable
+const LIGNES_NON_CLIQUABLES = [2002, 2003, 2004, 2010, 2012, 2013, 2020, 2021];
+
+// Lignes du tableau : cliquables, sauf pour les années exclues
+tbody.innerHTML = EDITIONS.map(([annee, vainqueur, capVainqueur, equipes]) => {
+  const href = `${MEDIA_BASE}${annee}/index.html`;
+
+  if (LIGNES_NON_CLIQUABLES.includes(annee)) {
+    return `
+      <tr>
+        <td>${annee}</td>
+        <td>${esc(vainqueur)}</td>
+        <td>${esc(capVainqueur)}</td>
+        <td>${equipes}</td>
+      </tr>`;
+  }
+
+  return `
+    <tr class="clickable" data-href="${href}">
+      <td><a href="${href}">${annee}</a></td>
+      <td>${esc(vainqueur)}</td>
+      <td>${esc(capVainqueur)}</td>
+      <td>${equipes}</td>
+    </tr>`;
+}).join('');
+
+
+      // Clic sur la ligne (hors lien déjà présent dans la cellule)
+      tbody.addEventListener('click', event => {
+        if (event.target.closest('a')) return;
+        const row = event.target.closest('tr[data-href]');
+        if (row) window.location.href = row.dataset.href;
+      });
+
+      // Une section dépliable par édition, repliée par défaut
+      // Une section dépliable par édition, repliée par défaut
+editionsContainer.innerHTML = EDITIONS.map(([annee, vainqueur, capVainqueur, finalistes, capFinalistes, equipes, joueurs]) => {
+  // Pas de lien vers l'article pour les années exclues
+  const lien = LIGNES_NON_CLIQUABLES.includes(annee)
+    ? ''
+    : `<p><a href="${MEDIA_BASE}${annee}/index.html">Voir l'article et les photos de l'édition →</a></p>`;
+
+  return `
+    <details class="edition">
+      <summary>Édition ${annee} : Le vainqueur est ${esc(vainqueur)}</summary>
+      <div class="edition-body">
+        <p><strong>Vainqueur :</strong> ${esc(vainqueur)}${capVainqueur ? ` (capitaine : ${esc(capVainqueur)})` : ''}</p>
+        <p><strong>Finaliste :</strong> ${esc(finalistes)}${capFinalistes ? ` (capitaine : ${esc(capFinalistes)})` : ''}</p>
+        <p><strong>Nombre d'équipes représentées :</strong> ${equipes}</p>
+        <p><strong>Nombre de joueurs :</strong> ${joueurs}</p>
+        ${lien}
+      </div>
+    </details>`;
+}).join('');
+
+    })();
+  </script>
+
+</body>
+</html>
