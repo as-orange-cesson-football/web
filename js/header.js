@@ -15,7 +15,7 @@
         <div class="header-actions">
           <button id="btn-theme-light" class="icon-btn" aria-label="Mode clair" title="Mode clair">☀️</button>
           <button id="btn-theme-dark" class="icon-btn active" aria-label="Mode sombre" title="Mode sombre">🌙</button>
-          //Menu
+          <!-- Menu -->
           <button id="burger" class="icon-btn burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="main-menu">
             <span></span><span></span><span></span>
           </button>
