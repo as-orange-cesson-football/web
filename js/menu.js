@@ -1,7 +1,7 @@
 (function () {
   // Racine du site. Mettre '/' si le site est à la racine du domaine.
   // Si le site est dans un sous-dossier (ex. https://exemple.fr/cesson/), mettre '/cesson/'.
-  const BASE = 'file:///C:/Users/FRTN5852/OneDrive - orange.com/AS Orange/V4/';
+  const BASE = '/';
 
   const FLAG_BE = '<svg class="flag" viewBox="0 0 3 2" aria-hidden="true" focusable="false"><rect width="1" height="2" fill="#000000"/><rect x="1" width="1" height="2" fill="#FDDA24"/><rect x="2" width="1" height="2" fill="#EF3340"/></svg>';
   const FLAG_NL = '<svg class="flag" viewBox="0 0 9 6" aria-hidden="true" focusable="false"><rect width="9" height="2" fill="#AE1C28"/><rect y="2" width="9" height="2" fill="#FFFFFF"/><rect y="4" width="9" height="2" fill="#21468B"/></svg>';
