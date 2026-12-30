@@ -49,7 +49,7 @@
       // Dossier des médias : un sous-dossier par année, contenant index.html, photos et vidéos
       const MEDIA_BASE = '/web/challenge-laurent-cardebat-philippe-le-gall/';
 
-      [année, vainqueur, capitaine, finalistes, capitaine, nbre d'équipes, nbre de joueurs]
+      //[année, vainqueur, capitaine, finalistes, capitaine, nbre d'équipes, nbre de joueurs]
       const EDITIONS = [
         [2024, 'Cyber Bytes Defenders', 'Quentin Pelé','Bleddous','Inconnu', 14,140],
         [2023, 'XXX', '','Inconnu','Inconnu',  20,152],
@@ -88,7 +88,7 @@
 const LIGNES_NON_CLIQUABLES = [2002, 2003, 2004, 2010, 2012, 2013, 2020, 2021];
 
 // Lignes du tableau : cliquables, sauf pour les années exclues
-tbody.innerHTML = EDITIONS.map(([annee, vainqueur, capVainqueur, equipes]) => {
+tbody.innerHTML = EDITIONS.map(([annee, vainqueur, capVainqueur, finalistes, capFinalistes, equipes, joueurs]) => {
   const href = `${MEDIA_BASE}${annee}/index.html`;
 
   if (LIGNES_NON_CLIQUABLES.includes(annee)) {
