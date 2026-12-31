@@ -48,26 +48,52 @@ Merci à l'OC Cesson section football pour son aide dans la préparation de ce t
   const prevBtn = document.getElementById('viewer-prev');
   const nextBtn = document.getElementById('viewer-next');
 
-  // Liste de secours, utilisée si le dossier ne peut pas être lu
+  // Liste de secours, utilisée uniquement si le dossier ne peut pas être lu
   const PHOTOS_FALLBACK = ['1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg', '6.jpg', '7.jpg', '8.jpg', '9.jpg', '91.jpg', '92.jpg', '93.jpg', '94.jpg', '95.jpg', '96.jpg'];
+
+  // Extrait le nom de fichier réel depuis un lien, sans jamais lever d'erreur
+  function fileNameFromHref(href, base) {
+    try {
+      const url = new URL(href, base);
+      if (url.origin !== base.origin) return null;
+      const raw = url.pathname.split('/').pop();
+      let name;
+      try {
+        name = decodeURIComponent(raw);
+      } catch {
+        name = raw;
+      }
+      return /\.jpe?g$/i.test(name) ? name : null;
+    } catch {
+      return null;
+    }
+  }
 
   // Lit les fichiers .jpg/.jpeg du dossier courant
   async function listPhotos() {
     try {
-      const res = await fetch('./');
+      const res = await fetch('./', { cache: 'no-store' });
       if (!res.ok) throw new Error('listing indisponible');
+
       const html = await res.text();
       const doc = new DOMParser().parseFromString(html, 'text/html');
-      const files = [...doc.querySelectorAll('a')]
-        .map(a => a.getAttribute('href'))
-        .filter(h => h && /\.jpe?g$/i.test(h))
-        .map(h => decodeURIComponent(h.split('/').pop()));
-      if (files.length === 0) throw new Error('aucune photo');
-      return files.sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
+      const base = new URL('./', location.href);
+
+      const names = new Set();
+      doc.querySelectorAll('a[href]').forEach(a => {
+        const name = fileNameFromHref(a.getAttribute('href'), base);
+        if (name) names.add(name);
+      });
+
+      if (names.size === 0) throw new Error('aucune photo');
+      return [...names].sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
     } catch (e) {
       return PHOTOS_FALLBACK;
     }
   }
+
+  // encodeURIComponent couvre tous les caractères spéciaux (#, ?, &, %, espaces...)
+  const srcOf = name => encodeURIComponent(name);
 
   const photos = await listPhotos();
   let index = 0;
@@ -83,47 +109,50 @@ Merci à l'OC Cesson section football pour son aide dans la préparation de ce t
     const btn = document.createElement('button');
     btn.className = 'viewer-thumb';
     btn.setAttribute('aria-label', `Afficher la photo ${i + 1}`);
-    btn.innerHTML = `<img src="${encodeURI(name)}" alt="" loading="lazy">`;
+
+    const thumb = document.createElement('img');
+    thumb.src = srcOf(name);
+    thumb.alt = '';
+    thumb.loading = 'lazy';
+
+    btn.appendChild(thumb);
     btn.addEventListener('click', () => show(i));
     thumbs.appendChild(btn);
   });
 
-function show(i, scroll = true) {
-  index = (i + photos.length) % photos.length;
-  img.src = encodeURI(photos[index]);
-  img.alt = `Photo ${index + 1} sur ${photos.length}`;
-  count.textContent = `${index + 1} / ${photos.length}`;
-  [...thumbs.children].forEach((t, j) => t.classList.toggle('active', j === index));
+  function show(i, scroll = true) {
+    index = (i + photos.length) % photos.length;
+    img.src = srcOf(photos[index]);
+    img.alt = `Photo ${index + 1} sur ${photos.length}`;
+    count.textContent = `${index + 1} / ${photos.length}`;
+    [...thumbs.children].forEach((t, j) => t.classList.toggle('active', j === index));
 
-  // Défilement uniquement de la bande de miniatures, et seulement si demandé
-  if (scroll) {
-    const active = thumbs.children[index];
-    if (active) {
-      thumbs.scrollTo({
-        left: active.offsetLeft - thumbs.clientWidth / 2 + active.offsetWidth / 2,
-        behavior: 'smooth'
-      });
+    // Défilement uniquement de la bande de miniatures, et seulement si demandé
+    if (scroll) {
+      const active = thumbs.children[index];
+      if (active) {
+        thumbs.scrollTo({
+          left: active.offsetLeft - thumbs.clientWidth / 2 + active.offsetWidth / 2,
+          behavior: 'smooth'
+        });
+      }
     }
   }
-}
-
 
   prevBtn.addEventListener('click', () => show(index - 1));
   nextBtn.addEventListener('click', () => show(index + 1));
 
-document.addEventListener('keydown', e => {
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-    e.preventDefault(); // empêche la page de défiler avec les flèches
-    show(e.key === 'ArrowLeft' ? index - 1 : index + 1);
-  }
-});
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault(); // empêche la page de défiler avec les flèches
+      show(e.key === 'ArrowLeft' ? index - 1 : index + 1);
+    }
+  });
 
-// Premier affichage sans aucun défilement
-show(0, false);
-
-
-  show(0);
+  // Premier affichage, sans défilement
+  show(0, false);
 })();
+
 </script>
 
 
